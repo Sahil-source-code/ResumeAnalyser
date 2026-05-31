@@ -1,0 +1,25 @@
+import {createBrowserRouter} from "react-router-dom";
+import Login from "./features/auth/Components/Pages/Login"
+import Register from "./features/auth/Components/Pages/Register"
+import Protected from "./features/auth/Components/Protected";
+import Home from "./features/interview/pages/Home"
+export const router=createBrowserRouter([
+    { 
+        path:"/login",
+        element:<Login/>,
+
+    },
+    {
+        path:"/register",
+        element:<Register/>,
+    },
+    {
+        path:"/",
+        element:<Protected><Home/></Protected>
+    },
+    {
+        path:"/interview/:interviewId",
+        element:<Protected></Protected>
+    }
+
+])
