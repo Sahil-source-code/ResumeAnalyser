@@ -1,10 +1,23 @@
 const { GoogleGenAI } = require("@google/genai");
 const { z } = require("zod");
-const { zodToJsonSchema } = require("zod-to-json-schema");
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GOOGLE_GENAI_API_KEY
 });
+
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+
+async function generateJson(prompt, schema) {
+  const response = await ai.models.generateContent({
+    model: MODEL,
+    contents: prompt,
+    config: {
+      responseMimeType: "application/json",
+      responseJsonSchema: z.toJSONSchema(schema),
+    }
+  });
+  return schema.parse(JSON.parse(response.text));
+}
 
 const interviewReportSchema = z.object({
     matchScore: z.number().describe("A score between 0 and 100 indicating how well the candidate's profile matches the job describe"),
@@ -59,16 +72,37 @@ Based on the candidate's background and the JD requirements, generate a JSON obj
 - No conversational text before or after the JSON.
 `;
 
-  const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
-    contents: prompt,
-    config: {
-      responseMimeType: "application/json",
-      responseSchema: zodToJsonSchema(interviewReportSchema),
-    }
-  });
-
-  console.log(JSON.parse(response.text));
+  return generateJson(prompt, interviewReportSchema);
 }
 
-module.exports = generateInterviewReport;
+const resumeSchema = z.object({
+  name: z.string(),
+  contact: z.array(z.string()).describe("Email, phone, location, links"),
+  summary: z.string(),
+  skills: z.array(z.object({ category: z.string(), items: z.array(z.string()) })),
+  experience: z.array(z.object({ title: z.string(), organisation: z.string(), duration: z.string(), bullets: z.array(z.string()) })),
+  projects: z.array(z.object({ name: z.string(), bullets: z.array(z.string()) })),
+  education: z.array(z.object({ degree: z.string(), institute: z.string(), duration: z.string(), details: z.string() })),
+  achievements: z.array(z.string())
+});
+
+async function generateResumeData({ resume, selfDescription, jobDescription }) {
+  const prompt = `
+Act as an expert resume writer. Rewrite the candidate's resume so it is ATS friendly and tailored to the job description.
+
+### INPUT DATA:
+- Resume: ${resume}
+- Self Description: ${selfDescription}
+- Job Description: ${jobDescription}
+
+### RULES:
+- Use ONLY facts present in the resume or self description.
+- NEVER invent skills, employers, dates, numbers, degrees or achievements, even if the job description asks for them.
+- Use keywords from the job description only where they truthfully apply.
+- Keep it short enough for one or two pages.
+- Leave a field as an empty string or empty array when the information is not available.
+`;
+  return generateJson(prompt, resumeSchema);
+}
+
+module.exports = { generateInterviewReport, generateResumeData };

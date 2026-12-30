@@ -3,6 +3,7 @@ import Login from "./features/auth/Components/Pages/Login"
 import Register from "./features/auth/Components/Pages/Register"
 import Protected from "./features/auth/Components/Protected";
 import Home from "./features/interview/pages/Home"
+import Interview from "./features/interview/pages/Interview"
 export const router=createBrowserRouter([
     { 
         path:"/login",
@@ -19,7 +20,7 @@ export const router=createBrowserRouter([
     },
     {
         path:"/interview/:interviewId",
-        element:<Protected></Protected>
+        element:<Protected><Interview/></Protected>
     }
 
 ])

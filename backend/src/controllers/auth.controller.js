@@ -5,6 +5,13 @@ const jwt=require('jsonwebtoken')
 
 
 
+const cookieOptions={
+    httpOnly: true,
+    secure: process.env.NODE_ENV==="production",
+    sameSite: "lax"
+}
+const cookieMaxAge=2 * 24 * 60 * 60 * 1000
+
 async function registercontroller(req,res){
     const {username,email,password}=req.body
     if(!username||!email|| !password){
@@ -32,7 +39,7 @@ async function registercontroller(req,res){
         id:user._id,
         username:user.username
     },process.env.JWT_SECRET,{expiresIn :"2d"})
-    res.cookie("token",token)
+    res.cookie("token",token,{...cookieOptions,maxAge:cookieMaxAge})
     res.status(201).json({
         message:"user register successfully",
         user:{
@@ -51,30 +58,27 @@ async function registercontroller(req,res){
  */
 async function logincontroller(req,res){
     const {email,password}=req.body
+    if(!email||!password){
+        return res.status(400).json({
+            message:"please provide email and password"
+        })
+    }
     const user=await usermodel.findOne({email})
     if(!user){
         return res.status(400).json({
-            message: "Invaklid email "
+            message: "invalid email or password"
           })
     }
     const ispasswordvalid=await bcrypt.compare(password,user.password)
     if(!ispasswordvalid){
         return res.status(400).json({
-            message:"invalid password "
+            message:"invalid email or password"
         })
     }
     const token =jwt.sign({
         id:user.id,username:user.username
     },process.env.JWT_SECRET,{expiresIn:'2d'})
-    console.log("LOGIN CONTROLLER HIT");
-console.log("EMAIL:", email);
-    res.cookie("token", token, {
-    httpOnly: true,
-    secure: false,
-    sameSite: "lax",
-    maxAge: 2 * 24 * 60 * 60 * 1000
-})
-console.log("COOKIE SET");
+    res.cookie("token",token,{...cookieOptions,maxAge:cookieMaxAge})
     res.status(200).json({  
         message:"user loggedin successfully",
         user:{
@@ -90,7 +94,7 @@ async function logoutusercontroller(req,res){
     if(token){
         await tokenblacklistmodel.create({token})
     }
-    res.clearCookie("token")
+    res.clearCookie("token",cookieOptions)
     res.status(200).json({
         message:"user logged out successfully"
     })
@@ -98,6 +102,11 @@ async function logoutusercontroller(req,res){
 
 async function getmecontroller(req,res){
     const user=await usermodel.findById(req.user.id)
+    if(!user){
+        return res.status(401).json({
+            message:"user not found"
+        })
+    }
     res.status(200).json({
         message:"user detail fetched",
         user:{

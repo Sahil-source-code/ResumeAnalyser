@@ -1,7 +1,7 @@
 import React from "react";
-import { useNavigate,Link } from "react-router";
+import { useNavigate,Link } from "react-router-dom";
 import { useState } from "react";
-import { useauth } from "../../hooks/useauth";
+import { useAuth } from "../../hooks/useauth";
 
 
 const Register = () => {
@@ -10,11 +10,10 @@ const Register = () => {
   const [username, setusername] = useState("")
   const [email, setemail] = useState("")
   const [password, setpassword] = useState("")
-  const {loading,handleregister}=useauth()
+  const {loading,error,handleregister}=useAuth()
   const handlesubmit=async (e)=>{
     e.preventDefault()
-    await handleregister({username,email,password})
-    Navigate("/")
+    if(await handleregister({username,email,password})) Navigate("/")
 
   } 
   if(loading){
@@ -41,6 +40,8 @@ const Register = () => {
               Username
             </label>
             <input
+            value={username}
+            required
             onChange={(e)=>{setusername(e.target.value)}}
 
               type="text"
@@ -55,6 +56,8 @@ const Register = () => {
               Email
             </label>
             <input
+            value={email}
+            required
             onChange={(e)=>{setemail(e.target.value)}}
               type="email"
               placeholder="Enter email"
@@ -68,12 +71,16 @@ const Register = () => {
               Password
             </label>
             <input
-            onChange={(e)=>(setpassword(e.target.value))}
+            value={password}
+            required
+            onChange={(e)=>{setpassword(e.target.value)}}
               type="password"
               placeholder="Create password"
               className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
+
+          {error && <p className="text-red-400 text-sm text-center">{error}</p>}
 
           {/* Register Button */}
           <button
@@ -86,9 +93,9 @@ const Register = () => {
 
         <p className="text-center text-zinc-400 mt-6">
           Already have an account?{" "}
-          <span className="text-indigo-400 hover:text-indigo-300 cursor-pointer">
+          <Link to="/login" className="text-indigo-400 hover:text-indigo-300 cursor-pointer">
             Sign In
-          </span>
+          </Link>
         </p>
       </div>
     </div>
