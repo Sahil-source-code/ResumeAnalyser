@@ -3,16 +3,16 @@ const userschema=new mongoose.Schema({
     username:{
         type:String,
         unique:[true,"username already taken"],
-        require: true,
+        required: true,
     },
     email:{
         type:String,
         unique:[true,"account already exist"],
-        require:true,
+        required:true,
     },
     password:{
         type:String,
-        require:true
+        required:true
     }
 })
 const usermodel=mongoose.model("users",userschema)

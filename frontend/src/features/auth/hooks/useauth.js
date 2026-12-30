@@ -1,75 +1,40 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { AuthContex } from "../auth.context";
-import { login, register, logout, getme } from "../Services/auth.api";
-import { useEffect } from "react";
-export const useauth = () => {
+import { login, register, logout } from "../Services/auth.api";
+
+export const useAuth = () => {
     const contex = useContext(AuthContex)
     const { user, setuser, loading, setloading } = contex
+    const [error, seterror] = useState("")
 
-    const handlelogin = async ({ email, password }) => {
-            console.log("HANDLE LOGIN CALLED");
+    // runs an auth request and returns true when it succeeds
+    const run = async (request) => {
         setloading(true)
+        seterror("")
         try {
-            const data = await login({ email, password })
-            console.log("LOGIN RESPONSE =>", data);
-
-            setuser(data.user)
-            console.log(data)
-
+            await request()
+            return true
         }
         catch (err) {
-                 console.log("LOGIN ERROR =>", err);
+            seterror(err.response?.data?.message || "Could not reach the server")
+            return false
         }
         finally {
-
             setloading(false)
         }
     }
-    const handleregister = async ({ username, email, password }) => {
-        setloading(true)
-        try{
-            const data = await register({ username, email, password })
-            setuser(data.user)
 
-        }
-        catch(err){
-           
-        }
-        finally{
-            setloading(false)
+    const handlelogin = ({ email, password }) =>
+        run(async () => setuser((await login({ email, password })).user))
 
-        }
-    }
-    const handlelogout = async () => {
-        setloading(true)
-        try{
-            const data = await logout()
+    const handleregister = ({ username, email, password }) =>
+        run(async () => setuser((await register({ username, email, password })).user))
+
+    const handlelogout = () =>
+        run(async () => {
+            await logout()
             setuser(null)
+        })
 
-        }catch(err){
-            // console.log(err)
-        }
-        finally{
-
-            setloading(false)
-        }
-    }
-    useEffect(()=>{
-        const getandsetuser= async()=>{
-            try{
-                const data =await getme()
-                setuser(data.user)
-            }
-            catch(err){
-                setuser(null)
-            }
-            finally{
-                setloading(false)
-            }
-        }
-        getandsetuser()
-        
-    },[])
-    return { user, loading, handleregister, handlelogin, handlelogout }
-
+    return { user, loading, error, handleregister, handlelogin, handlelogout }
 }

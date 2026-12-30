@@ -23,8 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 node_modules/
-eslint.config.js
-index.css
-vite.config.js
-README.md
-index.html
+# Environment
+.env
+.env.*
+!.env.example

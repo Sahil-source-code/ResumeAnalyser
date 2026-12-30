@@ -3,15 +3,15 @@ const mongoose=require("mongoose")
 const technicalQuestionsSchema=new mongoose.Schema({
     question:{
         type:String,
-        require:[true,"technicalquestion is requires"]
+        required:[true,"technicalquestion is requires"]
     },
     intention:{
         type:String,
-        require:[true,"intention is required"]
+        required:[true,"intention is required"]
     },
     answer:{
         type:String,
-        require:[true,"Answer is required"]
+        required:[true,"Answer is required"]
     }
 
 },{
@@ -21,15 +21,15 @@ const technicalQuestionsSchema=new mongoose.Schema({
 const behaviouralquestionschema=new mongoose.Schema({
        question:{
         type:String,
-        require:[true,"technicalquestion is requires"]
+        required:[true,"technicalquestion is requires"]
     },
     intention:{
         type:String,
-        require:[true,"intention is required"]
+        required:[true,"intention is required"]
     },
     answer:{
         type:String,
-        require:[true,"Answer is required"]
+        required:[true,"Answer is required"]
     }
 
 },{
@@ -38,8 +38,12 @@ const behaviouralquestionschema=new mongoose.Schema({
 const skillGapSchema=new mongoose.Schema({
     skill:{
         type:String,
+        required:[true,"skill is required"]
+    },
+    severity:{
+        type:String,
         enum:["low","medium","high"],
-        require:[true,"severity is required"]
+        required:[true,"severity is required"]
     }
 },{
     _id:false
@@ -47,21 +51,21 @@ const skillGapSchema=new mongoose.Schema({
 const preparationplanSchema=new mongoose.Schema({
     day:{
         type:Number,
-        require:[true,"day is required"]
+        required:[true,"day is required"]
     },
     focus:{
         type:String,
-        require:[true,"Focus is required"]
+        required:[true,"Focus is required"]
     },
     tasks:{
         type:String,
-        require:[true,"Tasks is required"]
+        required:[true,"Tasks is required"]
     }
 })
 const interviewreportschema=new mongoose.Schema({
     jobDescription:{
         type:String,
-        require:[true,"jobdescription is required"]
+        required:[true,"jobdescription is required"]
     },
     resume:{
         type:String,

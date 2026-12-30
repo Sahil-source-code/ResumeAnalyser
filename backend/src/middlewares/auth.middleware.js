@@ -1,10 +1,7 @@
 const jwt=require('jsonwebtoken')
 const tokenblacklistmodel=require("../models/blacklist.model")
 async function authuser(req,res,next){
-     console.log("Cookies =>", req.cookies)
     const token=req.cookies.token
-
-    console.log("Token =>", token)
     if(!token){
         return res.status(401).json({
             message:"token not provided"
@@ -19,7 +16,6 @@ async function authuser(req,res,next){
 try{
 
     const decoded=jwt.verify(token,process.env.JWT_SECRET)
-      console.log("Decoded =>", decoded)
     req.user=decoded
     next()
 }

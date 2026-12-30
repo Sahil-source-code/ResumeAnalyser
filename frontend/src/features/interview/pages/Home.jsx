@@ -1,20 +1,21 @@
 import React, { useState, useRef } from 'react'
 
 import { useInterview } from '../hook/useinterview'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
+import { useAuth } from '../../auth/hooks/useauth'
 
 const Home = () => {
-   const { loading, generateReport,reports } = useInterview()
+    const { loading, error, generateReport, Reports } = useInterview()
+    const { handlelogout } = useAuth()
+    const navigate = useNavigate()
     const [ jobDescription, setJobDescription ] = useState("")
     const [ selfDescription, setselfDescription ] = useState("")
+    const [ resumeFile, setResumeFile ] = useState(null)
     const resumeInputRef = useRef()
 
-  // const {loading,generateReport}=useInterview()
-
-   const handleGenerateReport = async () => {
-        const resumeFile = resumeInputRef.current.files[ 0 ]
+    const handleGenerateReport = async () => {
         const data = await generateReport({ jobDescription, selfDescription, resumeFile })
-        navigate(`/interview/${data._id}`)
+        if (data) navigate(`/interview/${data._id}`)
     }
 
     if (loading) {
@@ -49,8 +50,13 @@ const Home = () => {
               <input
               ref={resumeInputRef}
                 type="file"
+                accept="application/pdf"
+                onChange={(e)=>setResumeFile(e.target.files[0] || null)}
                 className="w-full bg-zinc-800 border border-zinc-700 rounded-xl p-3 text-sm file:bg-indigo-600 file:text-white file:border-none file:px-4 file:py-2 file:rounded-lg file:cursor-pointer hover:file:bg-indigo-500"
               />
+              {resumeFile && (
+                <p className="mt-2 text-xs text-zinc-400">Selected: {resumeFile.name} (PDF, max 4MB)</p>
+              )}
             </div>
 
             {/* Self Description */}
@@ -60,6 +66,7 @@ const Home = () => {
               </label>
 
               <textarea
+              value={selfDescription}
               onChange={(e)=>{setselfDescription(e.target.value)}}
                 rows="5"
                 placeholder="Tell about yourself..."
@@ -74,6 +81,7 @@ const Home = () => {
               </label>
 
               <textarea
+              value={jobDescription}
               onChange={(e)=>setJobDescription(e.target.value)}
                 rows="5"
                 placeholder="Paste job description..."
@@ -81,11 +89,37 @@ const Home = () => {
               ></textarea>
             </div>
 
+            {error && <p className="text-red-400 text-sm">{error}</p>}
+
             {/* Button */}
             <button 
             onClick={handleGenerateReport}
             className="w-full bg-indigo-600 hover:bg-indigo-500 transition-all duration-300 py-4 rounded-xl font-semibold text-lg shadow-lg">
               Generate Interview Report
+            </button>
+
+            {/* Recent Reports */}
+            {Reports.length > 0 && (
+              <div>
+                <h2 className="mb-2 text-sm font-medium text-zinc-300">Recent Reports</h2>
+                <ul className="space-y-2 max-h-48 overflow-y-auto">
+                  {Reports.map((item) => (
+                    <li key={item._id}>
+                      <Link
+                        to={`/interview/${item._id}`}
+                        className="flex justify-between gap-4 bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 text-sm hover:border-indigo-500"
+                      >
+                        <span>{item.title}</span>
+                        <span className="text-zinc-400 shrink-0">{item.matchscore}%</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <button onClick={handlelogout} className="text-sm text-zinc-400 hover:text-white">
+              Logout
             </button>
           </div>
         </div>

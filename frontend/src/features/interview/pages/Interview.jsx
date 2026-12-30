@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import { useInterview } from "../hook/useinterview";
 
 const NAV_ITEMS = [
@@ -30,15 +31,22 @@ const QuestionCard = ({ question, index }) => {
             Q{index + 1}
           </span>
 
-          <p className="text-slate-200">{question}</p>
+          <p className="text-slate-200">{question.question}</p>
         </div>
 
         <span className="text-xl">{open ? "−" : "+"}</span>
       </button>
 
       {open && (
-        <div className="px-5 pb-5 text-slate-400">
-          Prepare this question in detail before the interview.
+        <div className="px-5 pb-5 text-slate-400 space-y-3">
+          <p>
+            <span className="text-cyan-400 font-semibold">Intention: </span>
+            {question.intention}
+          </p>
+          <p>
+            <span className="text-cyan-400 font-semibold">How to answer: </span>
+            {question.answer}
+          </p>
         </div>
       )}
     </div>
@@ -48,12 +56,14 @@ const QuestionCard = ({ question, index }) => {
 export default function Interview() {
   const [activeNav, setactiveNav] = useState("technical");
 
-  const { report, loading } = useInterview();
+  const { interviewId } = useParams();
+  const { report, loading, error, downloading, getResumePdf } = useInterview();
 
-  if (loading || !report) {
+  if (loading || report?._id !== interviewId) {
     return (
-      <div className="min-h-screen bg-[#020617] flex items-center justify-center text-white">
-        Loading...
+      <div className="min-h-screen bg-[#020617] flex flex-col gap-4 items-center justify-center text-white">
+        {!loading && error ? error : "Loading..."}
+        {!loading && error && <Link to="/" className="text-cyan-400">Back to home</Link>}
       </div>
     );
   }
@@ -98,13 +108,17 @@ export default function Interview() {
               <p className="text-slate-400 mt-2">
                 {report.title}
               </p>
+
+              <Link to="/" className="inline-block mt-3 text-sm text-cyan-400">
+                ← New report
+              </Link>
             </div>
 
             {activeNav === "technical" && (
               <div className="space-y-4">
-                {report.technicalQuestion?.map((question, index) => (
+                {report.technicalquestion?.map((question, index) => (
                   <QuestionCard
-                    key={index}
+                    key={`${activeNav}-${index}`}
                     question={question}
                     index={index}
                   />
@@ -116,7 +130,7 @@ export default function Interview() {
               <div className="space-y-4">
                 {report.behavioralQuestion?.map((question, index) => (
                   <QuestionCard
-                    key={index}
+                    key={`${activeNav}-${index}`}
                     question={question}
                     index={index}
                   />
@@ -132,12 +146,14 @@ export default function Interview() {
                     className="bg-[#0f172a] border border-slate-800 rounded-2xl p-5"
                   >
                     <h3 className="font-semibold text-cyan-400 mb-3">
-                      Day {index + 1}
+                      Day {day.day}: {day.focus}
                     </h3>
 
-                    <p className="text-slate-300">
-                      {day}
-                    </p>
+                    <ul className="list-disc pl-5 space-y-1 text-slate-300">
+                      {day.tasks?.split("\n").map((task, i) => (
+                        <li key={i}>{task}</li>
+                      ))}
+                    </ul>
                   </div>
                 ))}
               </div>
@@ -147,6 +163,15 @@ export default function Interview() {
           {/* RIGHT SIDEBAR */}
           <aside className="space-y-6">
 
+            <button
+              onClick={() => getResumePdf(report._id)}
+              disabled={downloading}
+              className="w-full bg-cyan-500 text-black font-semibold rounded-xl px-4 py-3 disabled:opacity-60"
+            >
+              {downloading ? "Generating resume..." : "Download ATS Resume (PDF)"}
+            </button>
+            {error && <p className="text-red-300 text-sm">{error}</p>}
+
             <div className="bg-[#0f172a] border border-slate-800 rounded-3xl p-6">
               <p className="text-slate-400 mb-5 text-center">
                 Match Score
@@ -154,7 +179,7 @@ export default function Interview() {
 
               <div className="w-36 h-36 rounded-full border-8 border-cyan-500 flex items-center justify-center mx-auto">
                 <span className="text-4xl font-bold">
-                  {report.matchscore}%
+                  {report.matchscore ?? 0}%
                 </span>
               </div>
             </div>
@@ -170,7 +195,7 @@ export default function Interview() {
                     key={index}
                     className="px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300 text-sm"
                   >
-                    {gap}
+                    {gap.skill} ({gap.severity})
                   </span>
                 ))}
               </div>

@@ -1,22 +1,12 @@
-import { useauth } from "../hooks/useauth";
-import { useNavigate } from "react-router";
-
-
-
 import React from 'react'
+import { Navigate } from "react-router-dom";
+import { useAuth } from "../hooks/useauth";
 
 const Protected = ({children}) => {
-    const navigate=useNavigate()
-    const {loading,user}=useauth()
+    const {loading,user}=useAuth()
     if(loading) return (<main><h1>Loading....</h1></main>)
-        if(!user){
-            navigate('/login')
-
-
-        }
-  return (
-    children
-  )
+    if(!user) return <Navigate to="/login" replace />
+    return children
 }
 
 export default Protected
